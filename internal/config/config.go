@@ -37,6 +37,12 @@ type PluginsConfig struct {
 	Conversations ConversationsPluginConfig `json:"conversations"`
 	Workspace     WorkspacePluginConfig     `json:"workspace"`
 	Notes         NotesPluginConfig         `json:"notes"`
+	BeadsMonitor  BeadsMonitorPluginConfig  `json:"beads-monitor"`
+}
+
+// BeadsMonitorPluginConfig configures the beads monitor plugin.
+type BeadsMonitorPluginConfig struct {
+	Enabled bool `json:"enabled"`
 }
 
 // GitStatusPluginConfig configures the git status plugin.
@@ -132,6 +138,9 @@ func Default() *Config {
 			Workspace: WorkspacePluginConfig{
 				DirPrefix:           true,
 				TmuxCaptureMaxBytes: 2 * 1024 * 1024,
+			},
+			BeadsMonitor: BeadsMonitorPluginConfig{
+				Enabled: true,
 			},
 		},
 		Keymap: KeymapConfig{
