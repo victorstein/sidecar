@@ -19,6 +19,7 @@ type State struct {
 	GitStatusSidebarWidth  int `json:"gitStatusSidebarWidth,omitempty"`
 	ConversationsSideWidth int `json:"conversationsSideWidth,omitempty"`
 	WorkspaceSidebarWidth  int `json:"workspaceSidebarWidth,omitempty"`
+	BeadsListWidth         int `json:"beadsListWidth,omitempty"`
 
 	// Plugin-specific state (keyed by working directory path)
 	FileBrowser  map[string]FileBrowserState `json:"fileBrowser,omitempty"`
@@ -446,6 +447,28 @@ func SetNotesListWidth(width int) error {
 	notesState := current.Notes[""]
 	notesState.ListWidth = width
 	current.Notes[""] = notesState
+	mu.Unlock()
+	return Save()
+}
+
+// GetBeadsListWidth returns the saved beads list pane width.
+// Returns 0 if no preference is saved (use default).
+func GetBeadsListWidth() int {
+	mu.RLock()
+	defer mu.RUnlock()
+	if current == nil {
+		return 0
+	}
+	return current.BeadsListWidth
+}
+
+// SetBeadsListWidth saves the beads list pane width.
+func SetBeadsListWidth(width int) error {
+	mu.Lock()
+	if current == nil {
+		current = &State{}
+	}
+	current.BeadsListWidth = width
 	mu.Unlock()
 	return Save()
 }

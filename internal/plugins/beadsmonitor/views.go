@@ -30,6 +30,9 @@ func (p *Plugin) renderListView() string {
 	right := styles.RenderPanel(detailContent, detailWidth, paneHeight, p.activePane == PaneDetail)
 	div := ui.RenderDivider(paneHeight)
 
+	// Register divider hit region for drag-to-resize
+	p.mouseHandler.HitMap.AddRect(regionDivider, p.listWidth, 0, dividerWidth, paneHeight, nil)
+
 	return lipgloss.JoinHorizontal(lipgloss.Top, left, div, right)
 }
 

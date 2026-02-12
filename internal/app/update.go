@@ -1326,6 +1326,8 @@ func isRootContext(ctx string) bool {
 		return true
 	case "notes-list":
 		return true
+	case "beads-list", "beads-detail", "beads-kanban", "beads-stats", "beads-deps", "beads-init":
+		return true
 	default:
 		return false
 	}

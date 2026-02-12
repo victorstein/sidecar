@@ -7,7 +7,10 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/marcus/sidecar/internal/mouse"
 	"github.com/marcus/sidecar/internal/plugin"
+	"github.com/marcus/sidecar/internal/state"
 )
+
+const regionDivider = "beads-divider"
 
 // handleMouse processes mouse events.
 func (p *Plugin) handleMouse(msg tea.MouseMsg) (plugin.Plugin, tea.Cmd) {
@@ -20,6 +23,12 @@ func (p *Plugin) handleMouse(msg tea.MouseMsg) (plugin.Plugin, tea.Cmd) {
 	switch action.Type {
 	case mouse.ActionClick:
 		return p.handleMouseClick(action)
+
+	case mouse.ActionDrag:
+		return p.handleMouseDrag(action)
+
+	case mouse.ActionDragEnd:
+		return p.handleMouseDragEnd()
 
 	case mouse.ActionScrollUp:
 		return p.handleMouseScroll(-3)
@@ -38,6 +47,12 @@ func (p *Plugin) handleMouseClick(action mouse.MouseAction) (plugin.Plugin, tea.
 	}
 
 	id := action.Region.ID
+
+	// Divider drag start
+	if id == regionDivider {
+		p.mouseHandler.StartDrag(action.X, action.Y, regionDivider, p.listWidth)
+		return p, nil
+	}
 
 	// Issue list clicks
 	if strings.HasPrefix(id, "issue-") {
@@ -74,6 +89,40 @@ func (p *Plugin) handleMouseClick(action mouse.MouseAction) (plugin.Plugin, tea.
 		return p, nil
 	}
 
+	return p, nil
+}
+
+// handleMouseDrag handles drag motion events.
+func (p *Plugin) handleMouseDrag(action mouse.MouseAction) (plugin.Plugin, tea.Cmd) {
+	if p.mouseHandler.DragRegion() == regionDivider {
+		startValue := p.mouseHandler.DragStartValue()
+		newWidth := startValue + action.DragDX
+
+		// Clamp to reasonable bounds
+		available := p.width - dividerWidth
+		minWidth := 20
+		maxWidth := available - 40 // Leave at least 40 for detail pane
+		if maxWidth < minWidth {
+			maxWidth = minWidth
+		}
+		if newWidth < minWidth {
+			newWidth = minWidth
+		} else if newWidth > maxWidth {
+			newWidth = maxWidth
+		}
+
+		p.listWidth = newWidth
+		return p, nil
+	}
+
+	return p, nil
+}
+
+// handleMouseDragEnd handles the end of a drag operation.
+func (p *Plugin) handleMouseDragEnd() (plugin.Plugin, tea.Cmd) {
+	if p.mouseHandler.DragRegion() == regionDivider {
+		_ = state.SetBeadsListWidth(p.listWidth)
+	}
 	return p, nil
 }
 

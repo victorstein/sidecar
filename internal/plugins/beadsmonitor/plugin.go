@@ -10,6 +10,7 @@ import (
 	"github.com/marcus/sidecar/internal/mouse"
 	"github.com/marcus/sidecar/internal/msg"
 	"github.com/marcus/sidecar/internal/plugin"
+	"github.com/marcus/sidecar/internal/state"
 	"github.com/marcus/sidecar/internal/styles"
 	"github.com/marcus/sidecar/internal/ui"
 )
@@ -181,7 +182,7 @@ func (p *Plugin) Init(ctx *plugin.Context) error {
 	p.pendingG = false
 	p.viewMode = ViewModeList
 	p.activePane = PaneList
-	p.listWidth = 0
+	p.listWidth = state.GetBeadsListWidth()
 	p.loading = false
 	p.loadErr = nil
 	p.searchMode = false
